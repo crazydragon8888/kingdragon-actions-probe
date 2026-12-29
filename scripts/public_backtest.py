@@ -12,8 +12,11 @@ for sym in ["QQQ","NVDA","SPY"]:
         c=fetch(sym)
     except Exception as e:
         out[sym+"_error"]=str(e)[:200]; continue
+    if len(c)<=60:
+        out[sym+"_error"]=f"empty_or_short_data bars={len(c)}"; continue
     for h in (5,20,60):
         fwd=[c[i+h]/c[i]-1 for i in range(len(c)-h)]
+        if not fwd: continue
         out[f"{sym}_{h}d"]={"n":len(fwd),"win_rate":round(sum(1 for x in fwd if x>0)/len(fwd),4),"median":round(sorted(fwd)[len(fwd)//2],4)}
     out[sym+"_last"]={"bars":len(c),"last_close":c[-1]}
 os.makedirs("out",exist_ok=True)
