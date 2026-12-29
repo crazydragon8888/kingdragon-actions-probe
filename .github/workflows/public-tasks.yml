@@ -1,0 +1,24 @@
+name: public-tasks
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 22 * * 1-5"
+jobs:
+  public-batch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: public source health (FINRA/OCC/SEC/ICI)
+        run: python3 scripts/public_health.py
+      - name: IBKR borrow fee FTP full file
+        run: python3 scripts/borrow_fee_ftp.py
+      - name: public baseline backtest batch
+        run: python3 scripts/public_backtest.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: public-batch-${{ github.run_id }}
+          path: out/
+          retention-days: 30
